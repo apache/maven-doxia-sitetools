@@ -44,9 +44,9 @@ updates:
     # HtmlUnit 5 requires Java 17; the build still runs on JDK 8
     - dependency-name: "org.htmlunit:*"
       versions: [">= 5.0.0"]
-    # Guice 7 supports only jakarta.inject; Maven 3 uses javax.inject
+    # Maven 3 ships Guice 5.1.0
     - dependency-name: "com.google.inject:*"
-      versions: [">= 7.0.0"]
+      versions: [">= 6.0.0"]
     # Maven 3 so use SLF4J 1.7.x
     - dependency-name: "org.slf4j:*"
       versions: [">= 2.0.0"]
