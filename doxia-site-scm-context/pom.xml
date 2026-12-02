@@ -154,6 +154,28 @@ under the License.
               </execution>
             </executions>
           </plugin>
+          <!-- src/it/consumer-classpath resolves the published modules the way a
+               consumer does. This build cannot check that itself: maven-parent's
+               dependencyManagement pins versions here that consumers never see. -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-invoker-plugin</artifactId>
+            <configuration>
+              <extraArtifacts>
+                <extraArtifact>org.apache.maven.doxia:doxia-integration-tools:${project.version}:jar</extraArtifact>
+              </extraArtifacts>
+            </configuration>
+            <executions>
+              <execution>
+                <id>integration-test</id>
+                <goals>
+                  <goal>install</goal>
+                  <goal>integration-test</goal>
+                  <goal>verify</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
         </plugins>
       </build>
     </profile>
