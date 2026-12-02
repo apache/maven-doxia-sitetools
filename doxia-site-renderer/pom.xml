@@ -116,6 +116,15 @@ under the License.
       <groupId>org.eclipse.sisu</groupId>
       <artifactId>org.eclipse.sisu.plexus</artifactId>
     </dependency>
+    <!-- Not used directly: sisu.plexus needs it at runtime. Without this declaration,
+         consumers resolve 3.6.1 through sisu.plexus, lower than maven-scm asks for and
+         duplicating the plexus-xml classes. Do not drop it on the advice of
+         dependency:analyze; src/it/consumer-classpath in doxia-site-scm-context checks it. -->
+    <dependency>
+      <groupId>org.codehaus.plexus</groupId>
+      <artifactId>plexus-utils</artifactId>
+      <scope>runtime</scope>
+    </dependency>
     <dependency>
       <groupId>org.codehaus.plexus</groupId>
       <artifactId>plexus-velocity</artifactId>
