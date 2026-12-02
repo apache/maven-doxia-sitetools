@@ -68,7 +68,7 @@ class MenuBreadcrumbsTest {
 
         // only the enclosing menu is an ancestor; the matched item itself is not included
         assertTrail(trail, "Overview");
-        assertNull(trail.get(0).getHref()); // a Menu has no href of its own
+        assertEquals("index.html", trail.get(0).getHref());
     }
 
     @Test
@@ -79,8 +79,8 @@ class MenuBreadcrumbsTest {
 
         List<LinkItem> trail = MenuBreadcrumbs.derive(menus, "guides/user/index.html");
 
-        assertTrail(trail, "Documentation", "Guides");
-        assertNull(trail.get(1).getHref()); // "Guides" has no href of its own, only nested items
+        assertTrail(trail, "Guides");
+        assertNull(trail.get(0).getHref()); // "Guides" has no href of its own, only nested items
     }
 
     @Test
@@ -157,6 +157,39 @@ class MenuBreadcrumbsTest {
         MenuItem category = item("Category", null, child);
         List<Menu> menus = Collections.singletonList(menu("Overview", category));
 
-        assertTrail(MenuBreadcrumbs.derive(menus, "category/child.html"), "Overview", "Category");
+        assertTrail(MenuBreadcrumbs.derive(menus, "category/child.html"), "Category");
+    }
+
+    @Test
+    void menuUsesFirstNonEmptyItemHref() {
+        List<Menu> menus = Collections.singletonList(menu(
+                "Documentation",
+                item("Category", null),
+                item("Empty", ""),
+                item("Guides", "guides/index.html", item("Usage", "guides/usage.html")),
+                item("Other", "other.html")));
+
+        List<LinkItem> trail = MenuBreadcrumbs.derive(menus, "guides/usage.html");
+
+        assertTrail(trail, "Documentation", "Guides");
+        assertEquals("guides/index.html", trail.get(0).getHref());
+        assertEquals("guides/index.html", trail.get(1).getHref());
+    }
+
+    @Test
+    void menuWithoutLinkedItemsIsOmitted() {
+        List<Menu> menus = Collections.singletonList(
+                menu("Documentation", item("Category", null, item("Usage", "guides/usage.html")), item("Empty", "")));
+
+        List<LinkItem> trail = MenuBreadcrumbs.derive(menus, "guides/usage.html");
+
+        assertTrail(trail, "Category");
+    }
+
+    @Test
+    void unnamedMenuIsOmitted() {
+        List<Menu> menus = Collections.singletonList(menu(null, item("Introduction", "index.html")));
+
+        assertTrue(MenuBreadcrumbs.derive(menus, "index.html").isEmpty());
     }
 }

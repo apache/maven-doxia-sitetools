@@ -49,7 +49,8 @@ final class MenuBreadcrumbs {
      * {@code name} of the enclosing menu followed by the {@code name} of each enclosing item, from
      * the outermost to the innermost. The located item itself is not included in the trail, matching
      * how an explicit <code>&lt;breadcrumbs&gt;</code> element is conventionally written (listing only
-     * the ancestors of the current page).
+     * the ancestors of the current page). The menu links to its first item with a non-empty href;
+     * a menu with no such item is omitted from the trail.
      *
      * @param menus the site's menus, not null
      * @param outputPath the current document's output path, relative to the site root (see
@@ -60,9 +61,15 @@ final class MenuBreadcrumbs {
     static List<LinkItem> derive(List<Menu> menus, String outputPath) {
         for (Menu menu : menus) {
             List<LinkItem> trail = new ArrayList<>();
-            if (menu.getName() != null) {
+            String menuHref = menu.getItems().stream()
+                    .map(MenuItem::getHref)
+                    .filter(href -> href != null && !href.isEmpty())
+                    .findFirst()
+                    .orElse(null);
+            if (menu.getName() != null && menuHref != null) {
                 LinkItem menuLink = new LinkItem();
                 menuLink.setName(menu.getName());
+                menuLink.setHref(menuHref);
                 trail.add(menuLink);
             }
             if (find(menu.getItems(), outputPath, trail)) {
