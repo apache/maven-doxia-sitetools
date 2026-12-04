@@ -33,7 +33,7 @@ under the License.
   <description>The Site Renderer handles the rendering of sites, merging site model with document content.</description>
 
   <properties>
-    <velocityEngineVersion>2.4.1</velocityEngineVersion>
+    <velocityEngineVersion>2.5</velocityEngineVersion>
     <velocityToolsVersion>3.1</velocityToolsVersion>
     <mermaidVersion>11.13.0</mermaidVersion>
   </properties>
