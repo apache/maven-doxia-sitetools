@@ -110,6 +110,7 @@ class DeriveBreadcrumbsFromMenuTest {
         List<LinkItem> breadcrumbs = exposed.getBody().getBreadcrumbs();
         assertEquals(1, breadcrumbs.size());
         assertEquals("Documentation", breadcrumbs.get(0).getName());
+        assertEquals("guides/user/index.html", breadcrumbs.get(0).getHref());
 
         // the original site model, shared across every document of this rendering, is untouched
         assertTrue(siteModel.getBody().getBreadcrumbs().isEmpty());
@@ -168,9 +169,8 @@ class DeriveBreadcrumbsFromMenuTest {
                 siteRenderer.createDocumentVelocityContext(documentAt("guides/user/index"), siteRenderingContext);
 
         List<LinkItem> breadcrumbs = ((SiteModel) context.get("site")).getBody().getBreadcrumbs();
-        assertEquals(2, breadcrumbs.size());
+        assertEquals(1, breadcrumbs.size());
         assertEquals("Guides", breadcrumbs.get(0).getName());
-        assertEquals("Documentation", breadcrumbs.get(1).getName());
     }
 
     @Test

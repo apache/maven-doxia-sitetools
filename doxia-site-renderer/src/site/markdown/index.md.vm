@@ -41,7 +41,7 @@ Since 2.2.0, a caller can also switch on a shared `source` directory with [`Site
 
 ${esc.h}${esc.h} Breadcrumbs from menus
 
-Since 2.2.0, a caller can switch on [`SiteRenderingContext.setDeriveBreadcrumbsFromMenu(true)`](./apidocs/org/apache/maven/doxia/siterenderer/SiteRenderingContext.html). The menu and the chain of menu items that contain the document being rendered are then added after the breadcrumbs the site descriptor declares or inherits, and a link that is already declared is not repeated. The document's own menu item is left out, because skins print the page title after the breadcrumbs. A menu item matches when its `href`, relative to the site root, equals the document's output path; links to other sites and links with `${esc.hash}` or `?` never match. The switch is off by default, and the document then renders with the declared breadcrumbs only.
+Since 2.2.0, a caller can switch on [`SiteRenderingContext.setDeriveBreadcrumbsFromMenu(true)`](./apidocs/org/apache/maven/doxia/siterenderer/SiteRenderingContext.html). The menu and the chain of menu items that contain the document being rendered are then added after the breadcrumbs the site descriptor declares or inherits, and a link that is already declared is not repeated. A menu, or a menu item without an `href`, links to the first `href` found among its items. The document's own menu item is left out, because skins print the page title after the breadcrumbs. A menu item matches when its `href`, relative to the site root, equals the document's output path; links to other sites and links with `${esc.hash}` or `?` never match. The switch is off by default, and the document then renders with the declared breadcrumbs only.
 
 ${esc.h}${esc.h} Doxia Site Skins
 
