@@ -140,6 +140,13 @@ under the License.
       <groupId>org.apache.velocity</groupId>
       <artifactId>velocity-engine-core</artifactId>
       <version>${velocityEngineVersion}</version>
+      <exclusions>
+        <!-- Maven 3 ships SLF4J 1.7.x; keep consumers on 1.7.36 (see consumer-classpath IT) -->
+        <exclusion>
+          <groupId>org.slf4j</groupId>
+          <artifactId>slf4j-api</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.apache.velocity.tools</groupId>
