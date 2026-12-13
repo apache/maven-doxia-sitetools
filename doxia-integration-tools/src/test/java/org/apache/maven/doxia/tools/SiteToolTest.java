@@ -54,6 +54,8 @@ import org.codehaus.plexus.testing.PlexusTest;
 import org.codehaus.plexus.util.xml.XmlStreamWriter;
 import org.eclipse.aether.DefaultRepositorySystemSession;
 import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.artifact.Artifact;
+import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.internal.impl.SimpleLocalRepositoryManagerFactory;
 import org.eclipse.aether.repository.LocalRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -702,8 +704,8 @@ class SiteToolTest {
         RepositorySystemSession repoSession = newRepoSession();
         // coordinates for site descriptor: <groupId>:<artifactId>:xml:site:<version>
         new SiteToolMavenProjectStub("require-parent-test");
-        org.eclipse.aether.artifact.Artifact parentArtifact = new org.eclipse.aether.artifact.DefaultArtifact(
-                "org.apache.maven.shared.its:mshared-217-parent:xml:site:1.0-SNAPSHOT");
+        Artifact parentArtifact =
+                new DefaultArtifact("org.apache.maven.shared.its:mshared-217-parent:xml:site:1.0-SNAPSHOT");
         File parentArtifactInRepoFile = new File(
                 repoSession.getLocalRepository().getBasedir(),
                 repoSession.getLocalRepositoryManager().getPathForLocalArtifact(parentArtifact));
