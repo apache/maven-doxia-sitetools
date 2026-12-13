@@ -18,9 +18,9 @@
  */
 package org.apache.maven.doxia.site;
 
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -63,7 +63,7 @@ class ModelNamespaceTest {
     @Test
     void supportedVersionsMatchTheModelsBuiltByModello() throws Exception {
         // doxia-site-model/pom.xml generates site.mdo and skin.mdo readers at this version
-        String pom = new String(Files.readAllBytes(new File("pom.xml").toPath()), StandardCharsets.UTF_8);
+        String pom = new String(Files.readAllBytes(Paths.get("pom.xml")), StandardCharsets.UTF_8);
         Matcher matcher = Pattern.compile(
                         "<model>src/main/mdo/site\\.mdo</model>\\s*</models>\\s*(?:<!--.*?-->\\s*)?"
                                 + "<version>([^<]+)</version>",
@@ -76,8 +76,7 @@ class ModelNamespaceTest {
     @Test
     void supportedSkinVersionMatchesTheSkinModel() throws Exception {
         // doxia-skin-model/pom.xml, next to this module, generates the skin.mdo reader at this version
-        String pom = new String(
-                Files.readAllBytes(new File("../doxia-skin-model/pom.xml").toPath()), StandardCharsets.UTF_8);
+        String pom = new String(Files.readAllBytes(Paths.get("../doxia-skin-model/pom.xml")), StandardCharsets.UTF_8);
         Matcher matcher = Pattern.compile(
                         "<model>src/main/mdo/skin\\.mdo</model>\\s*</models>\\s*(?:<!--.*?-->\\s*)?<version>([^<]+)</version>",
                         Pattern.DOTALL)
