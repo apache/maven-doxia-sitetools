@@ -307,7 +307,7 @@ public class DefaultSiteRendererTest {
     void externalReport() throws Exception {
         DocumentRenderer docRenderer = mock(DocumentRenderer.class);
         when(docRenderer.isExternalReport()).thenReturn(true);
-        when(docRenderer.getOutputName()).thenReturn("external/index");
+        when(docRenderer.getOutputPath()).thenReturn("external/index");
         when(docRenderer.getRenderingContext())
                 .thenReturn(new DocumentRenderingContext(new File(""), "index.html", "generator:external"));
 
@@ -796,7 +796,7 @@ public class DefaultSiteRendererTest {
         DocumentRenderer docRenderer = Mockito.mock(DocumentRenderer.class);
         Mockito.when(docRenderer.getRenderingContext())
                 .thenReturn(new DocumentRenderingContext(basedir, inputName, "markdown"));
-        Mockito.when(docRenderer.getOutputName()).thenReturn("page.html");
+        Mockito.when(docRenderer.getOutputPath()).thenReturn("page.html");
         return docRenderer;
     }
 

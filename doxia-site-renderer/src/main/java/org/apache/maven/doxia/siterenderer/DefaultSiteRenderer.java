@@ -305,7 +305,7 @@ public class DefaultSiteRenderer implements Renderer {
                 }
 
                 if (!checkForDuplicate(docRenderingContext, files, siteDirectory.isSkipDuplicates())) {
-                    String key = docRenderingContext.getOutputName();
+                    String key = docRenderingContext.getOutputPath();
                     files.put(key, new DoxiaDocumentRenderer(docRenderingContext));
                 }
             }
@@ -375,14 +375,14 @@ public class DefaultSiteRenderer implements Renderer {
             Function<String, DocumentRenderer> lookupFunction,
             DuplicateCallback callback)
             throws RendererException {
-        DocumentRenderer originalDocRenderer = lookupFunction.apply(newDocRenderingContext.getOutputName());
+        DocumentRenderer originalDocRenderer = lookupFunction.apply(newDocRenderingContext.getOutputPath());
         if (originalDocRenderer != null) {
             DocumentRenderingContext originalDocRenderingContext = originalDocRenderer.getRenderingContext();
 
             File originalFile =
-                    new File(originalDocRenderingContext.getBasedir(), originalDocRenderingContext.getInputName());
+                    new File(originalDocRenderingContext.getBasedir(), originalDocRenderingContext.getInputPath());
 
-            File newFile = new File(newDocRenderingContext.getBasedir(), newDocRenderingContext.getInputName());
+            File newFile = new File(newDocRenderingContext.getBasedir(), newDocRenderingContext.getInputPath());
             String message = "File '" + newFile + "' clashes with existing '" + originalFile + "'";
             return callback.onDuplicate(message);
         }
@@ -406,9 +406,9 @@ public class DefaultSiteRenderer implements Renderer {
         for (DocumentRenderer docRenderer : documents) {
             DocumentRenderingContext docRenderingContext = docRenderer.getRenderingContext();
 
-            File outputFile = new File(outputDirectory, docRenderer.getOutputName());
+            File outputFile = new File(outputDirectory, docRenderer.getOutputPath());
 
-            File inputFile = new File(docRenderingContext.getBasedir(), docRenderingContext.getInputName());
+            File inputFile = new File(docRenderingContext.getBasedir(), docRenderingContext.getInputPath());
 
             // a newer source, site descriptor (own or inherited) or skin all change the page
             File skinFile = siteRenderingContext.getSkinFile();
@@ -459,7 +459,7 @@ public class DefaultSiteRenderer implements Renderer {
                 docRenderingContext,
                 siteContext.getSiteModel() != null ? siteContext.getSiteModel().getMermaid() : null);
 
-        File doc = new File(docRenderingContext.getBasedir(), docRenderingContext.getInputName());
+        File doc = new File(docRenderingContext.getBasedir(), docRenderingContext.getInputPath());
 
         Reader reader = null;
         try {
@@ -553,7 +553,7 @@ public class DefaultSiteRenderer implements Renderer {
         // the content as the parser reads it: index.md.vm and index.vm.md -> index.md
         File outputFile = new File(
                 siteContext.getProcessedContentOutput(),
-                withoutVelocityExtension(docRenderingContext.getInputName(), docRenderingContext.getExtension()));
+                withoutVelocityExtension(docRenderingContext.getInputPath(), docRenderingContext.getExtension()));
 
         File outputParent = outputFile.getParentFile();
         if (!outputParent.exists()) {
@@ -622,7 +622,7 @@ public class DefaultSiteRenderer implements Renderer {
 
             context.put("relativePath", docRenderingContext.getRelativePath());
 
-            String currentFilePath = docRenderingContext.getOutputName();
+            String currentFilePath = docRenderingContext.getOutputPath();
             context.put("currentFilePath", currentFilePath);
             // TODO Deprecated -- will be removed!
             context.put("currentFileName", currentFilePath);
@@ -817,7 +817,7 @@ public class DefaultSiteRenderer implements Renderer {
             try {
                 StringWriter sw = new StringWriter();
                 template.merge(context, sw);
-                writer.write(sw.toString().replaceAll("\r?\n", SystemUtils.LINE_SEPARATOR));
+                writer.write(sw.toString().replaceAll("\r?\n", System.lineSeparator()));
             } catch (VelocityException ve) {
                 throw new RendererException("Velocity error while merging site template.", ve);
             } catch (IOException ioe) {
