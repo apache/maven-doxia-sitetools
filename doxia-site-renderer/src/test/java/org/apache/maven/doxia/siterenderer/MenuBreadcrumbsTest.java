@@ -68,7 +68,7 @@ class MenuBreadcrumbsTest {
 
         // only the enclosing menu is an ancestor; the matched item itself is not included
         assertTrail(trail, "Overview");
-        assertNull(trail.get(0).getHref()); // a Menu has no href of its own
+        assertEquals("index.html", trail.get(0).getHref());
     }
 
     @Test
@@ -80,6 +80,7 @@ class MenuBreadcrumbsTest {
         List<LinkItem> trail = MenuBreadcrumbs.derive(menus, "guides/user/index.html");
 
         assertTrail(trail, "Documentation", "Guides");
+        assertEquals("guides/user/index.html", trail.get(0).getHref());
         assertNull(trail.get(1).getHref()); // "Guides" has no href of its own, only nested items
     }
 
@@ -158,5 +159,32 @@ class MenuBreadcrumbsTest {
         List<Menu> menus = Collections.singletonList(menu("Overview", category));
 
         assertTrail(MenuBreadcrumbs.derive(menus, "category/child.html"), "Overview", "Category");
+    }
+
+    @Test
+    void menuCrumbLinksToFirstItemWithHref() {
+        MenuItem usage = item("Usage Guide", "guides/usage.html");
+        MenuItem guides = item("Guides", "guides/index.html", usage);
+        List<Menu> menus = Collections.singletonList(menu("Documentation", guides));
+
+        List<LinkItem> trail = MenuBreadcrumbs.derive(menus, "guides/usage.html");
+
+        assertTrail(trail, "Documentation", "Guides");
+        assertEquals("guides/index.html", trail.get(0).getHref());
+        assertEquals("guides/index.html", trail.get(1).getHref());
+    }
+
+    @Test
+    void menuCrumbSkipsItemsWithNullOrEmptyHref() {
+        List<Menu> menus = Collections.singletonList(menu(
+                "Documentation",
+                item("Heading", null),
+                item("Blank", ""),
+                item("Guides", "guides/index.html", item("Usage Guide", "guides/usage.html"))));
+
+        List<LinkItem> trail = MenuBreadcrumbs.derive(menus, "guides/usage.html");
+
+        assertTrail(trail, "Documentation", "Guides");
+        assertEquals("guides/index.html", trail.get(0).getHref());
     }
 }

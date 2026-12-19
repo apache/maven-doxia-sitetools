@@ -46,10 +46,11 @@ final class MenuBreadcrumbs {
     /**
      * Locate {@code outputPath} among the {@code href} of the given menus' items (searched
      * recursively through nested {@code <item>} elements), and build a breadcrumb trail from the
-     * {@code name} of the enclosing menu followed by the {@code name} of each enclosing item, from
-     * the outermost to the innermost. The located item itself is not included in the trail, matching
-     * how an explicit <code>&lt;breadcrumbs&gt;</code> element is conventionally written (listing only
-     * the ancestors of the current page).
+     * enclosing menu (linked to the {@code href} of its first item that has one, or omitted when
+     * no item has an {@code href}) followed by each enclosing item, from the outermost to the
+     * innermost. The located item itself is not included in the trail, matching how an explicit
+     * <code>&lt;breadcrumbs&gt;</code> element is conventionally written (listing only the ancestors
+     * of the current page).
      *
      * @param menus the site's menus, not null
      * @param outputPath the current document's output path, relative to the site root (see
@@ -61,15 +62,40 @@ final class MenuBreadcrumbs {
         for (Menu menu : menus) {
             List<LinkItem> trail = new ArrayList<>();
             if (menu.getName() != null) {
-                LinkItem menuLink = new LinkItem();
-                menuLink.setName(menu.getName());
-                trail.add(menuLink);
+                String href = firstHref(menu.getItems());
+                if (href != null) {
+                    LinkItem menuLink = new LinkItem();
+                    menuLink.setName(menu.getName());
+                    menuLink.setHref(href);
+                    trail.add(menuLink);
+                }
             }
             if (find(menu.getItems(), outputPath, trail)) {
                 return trail;
             }
         }
         return Collections.emptyList();
+    }
+
+    /**
+     * Return the {@code href} of the first item (depth-first) in {@code items} that has a non-empty
+     * one, or {@code null} if none does.
+     */
+    private static String firstHref(List<MenuItem> items) {
+        if (items == null) {
+            return null;
+        }
+        for (MenuItem item : items) {
+            String href = item.getHref();
+            if (href != null && !href.isEmpty()) {
+                return href;
+            }
+            String nested = firstHref(item.getItems());
+            if (nested != null) {
+                return nested;
+            }
+        }
+        return null;
     }
 
     /**
