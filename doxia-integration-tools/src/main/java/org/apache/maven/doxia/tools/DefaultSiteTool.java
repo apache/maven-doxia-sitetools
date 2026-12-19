@@ -1489,7 +1489,7 @@ public class DefaultSiteTool implements SiteTool {
         for (MavenReport report : categoryReports) {
             MenuItem subitem = new MenuItem();
             subitem.setName(report.getName(locale));
-            subitem.setHref(report.getOutputName() + ".html");
+            subitem.setHref(report.getOutputPath() + ".html");
             item.getItems().add(subitem);
         }
 
