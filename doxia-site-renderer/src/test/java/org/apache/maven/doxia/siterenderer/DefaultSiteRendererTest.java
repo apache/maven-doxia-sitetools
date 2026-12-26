@@ -127,7 +127,7 @@ public class DefaultSiteRendererTest {
         siteRenderer = (SiteRenderer) container.lookup(SiteRenderer.class);
     }
 
-    private static void createJarFromDirectory(Path srcDirectory, Path jarfile) throws IOException {
+    static void createJarFromDirectory(Path srcDirectory, Path jarfile) throws IOException {
         Map<String, String> env = new HashMap<>();
         env.put("create", "true");
         try (FileSystem zipfs = FileSystems.newFileSystem(URI.create("jar:" + jarfile.toUri()), env)) {

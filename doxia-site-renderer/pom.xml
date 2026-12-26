@@ -116,6 +116,10 @@ under the License.
       <groupId>org.eclipse.sisu</groupId>
       <artifactId>org.eclipse.sisu.plexus</artifactId>
     </dependency>
+    <dependency>
+      <groupId>org.eclipse.sisu</groupId>
+      <artifactId>org.eclipse.sisu.inject</artifactId>
+    </dependency>
     <!-- Not used directly: sisu.plexus needs it at runtime. Without this declaration,
          consumers resolve 3.6.1 through sisu.plexus, lower than maven-scm asks for and
          duplicating the plexus-xml classes. Do not drop it on the advice of

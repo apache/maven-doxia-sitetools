@@ -91,7 +91,6 @@ import org.apache.maven.doxia.siterenderer.SiteRenderingContext.SiteDirectory;
 import org.apache.maven.doxia.siterenderer.sink.SiteRendererSink;
 import org.apache.maven.doxia.util.XmlValidator;
 import org.apache.velocity.Template;
-import org.apache.velocity.app.Velocity;
 import org.apache.velocity.context.Context;
 import org.apache.velocity.exception.ParseErrorException;
 import org.apache.velocity.exception.ResourceNotFoundException;
@@ -582,6 +581,7 @@ public class DefaultSiteRenderer implements Renderer {
 
         return new SiteVelocityTools()
                 .globalProperty("safeMode", Boolean.FALSE)
+                .globalProperty("velocityEngine", velocity.getEngine())
                 .toolboxProperty(Scope.APPLICATION, "locale", locale)
                 .toolboxProperty(Scope.APPLICATION, "scope", Scope.APPLICATION)
                 .toolboxProperty(Scope.REQUEST, "scope", Scope.REQUEST)
@@ -1058,7 +1058,7 @@ public class DefaultSiteRenderer implements Renderer {
                     name,
                     escapeLineBreaksForLogging(condition));
             StringWriter writer = new StringWriter();
-            Velocity.evaluate(velocityContext, writer, "conditional-resource-evaluation", condition);
+            velocity.getEngine().evaluate(velocityContext, writer, "vtl-condition of " + name, condition);
             String result = writer.toString().trim();
             LOGGER.debug("Condition evaluation result: {}", result);
             if (!Boolean.parseBoolean(result)) {

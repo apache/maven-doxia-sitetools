@@ -108,6 +108,12 @@ Additionally, there are [Velocity Generic Tools](https://velocity.apache.org/too
 
 The site renderer creates these tools itself instead of using Velocity Tools&apos; `ToolManager`, so Commons BeanUtils and Commons Digester are not on the classpath. The methods of `display`, `math` and `sorter` which take a property name fail without Commons BeanUtils; add `commons-beanutils:commons-beanutils` to the Maven Site Plugin&apos;s dependency list if a template needs them.
 
+${esc.h}${esc.h}${esc.h} Strict math
+
+Documents, skin templates and resource conditions are evaluated with Velocity&apos;s [`runtime.strict_math`](https://velocity.apache.org/engine/${velocityEngineVersion}/configuration.html) switched on, because Velocity 2.5 deprecated the lenient mode. Math on a null or non-numeric value, or a division by zero, is an error instead of being skipped, and fails the build. Inside `${esc.d}render.eval(...)` the error is logged and nothing is evaluated. Check a value that can be missing first, for example `${esc.hash}if( ${esc.d}count || ${esc.d}count == 0 )`. Joining strings with `+` is not affected.
+
+To change the engine&apos;s settings, add a `VelocityComponentConfigurator` component to the Maven Site Plugin&apos;s dependency list. It replaces the one of the site renderer, so it has to set `runtime.strict_math` itself.
+
 ${esc.h}${esc.h}${esc.h} Adding your own context values
 
 To add values or helper objects to the Velocity context of every document and skin template, implement [`ContextCustomizer`](./apidocs/org/apache/maven/doxia/siterenderer/ContextCustomizer.html) (since 2.1.0) as a JSR-330 component annotated with `@Named` and `@Singleton`, index it with the `sisu-maven-plugin`, and add its artifact to the Maven Site Plugin&apos;s dependency list. The renderer calls `customizeContext(...)` before rendering each document. [`doxia-site-scm-context`](../doxia-site-scm-context/) works this way. Prefer this for new extensions: it does not depend on the Velocity Tools API.
