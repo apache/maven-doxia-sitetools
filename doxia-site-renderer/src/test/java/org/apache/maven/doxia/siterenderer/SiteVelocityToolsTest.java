@@ -18,6 +18,8 @@
  */
 package org.apache.maven.doxia.siterenderer;
 
+import javax.inject.Inject;
+
 import java.io.StringWriter;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -37,6 +39,7 @@ import org.apache.velocity.tools.generic.EscapeTool;
 import org.apache.velocity.tools.generic.RenderTool;
 import org.apache.velocity.tools.generic.SafeConfig;
 import org.apache.velocity.tools.generic.ValueParser;
+import org.codehaus.plexus.testing.PlexusTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -45,7 +48,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@PlexusTest
 class SiteVelocityToolsTest {
+
+    @Inject
+    private SiteRenderer siteRenderer;
 
     @TempDir
     Path tempDir;
@@ -62,6 +69,7 @@ class SiteVelocityToolsTest {
             + "    <tool class=\"" + PlainTool.class.getName() + "\"/>\n"
             + "    <tool class=\"" + SetterTool.class.getName() + "\" depth=\"5\" flag=\"yes\"/>\n"
             + "    <tool key=\"date\" format=\"MM/dd/yy\"/>\n"
+            + "    <tool key=\"vtl\" class=\"" + RenderTool.class.getName() + "\"/>\n"
             + "  </toolbox>\n"
             + "</tools>\n";
 
@@ -91,7 +99,7 @@ class SiteVelocityToolsTest {
         try (URLClassLoader loader =
                 new URLClassLoader(new URL[] {tempDir.toUri().toURL()}, original)) {
             thread.setContextClassLoader(loader);
-            context = new DefaultSiteRenderer().createToolManagedVelocityContext(siteRenderingContext);
+            context = ((DefaultSiteRenderer) siteRenderer).createToolManagedVelocityContext(siteRenderingContext);
         } finally {
             thread.setContextClassLoader(original);
         }
@@ -104,6 +112,10 @@ class SiteVelocityToolsTest {
                         "$custom.hello()|$plain.name|$setter.depth $setter.flag"
                                 + "|$date.format($date.toDate('yyyy-MM-dd', '2026-10-26'))|$answer"
                                 + "|$render.eval('#if(true)$esc.html(\"<x>\")#end')|$esc.html('Maven 3 & 4')"));
+        assertEquals(
+                "-",
+                evaluate(context, "$!vtl.eval('#set($n = $missing + 1)lenient')-"),
+                "a render tool under another key uses the engine of the renderer");
     }
 
     @Test
