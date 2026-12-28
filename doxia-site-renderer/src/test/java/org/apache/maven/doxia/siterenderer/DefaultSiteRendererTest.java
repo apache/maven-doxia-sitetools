@@ -70,6 +70,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 import org.xml.sax.EntityResolver;
 
@@ -559,6 +560,28 @@ public class DefaultSiteRendererTest {
         assertTrue(Files.exists(outputDirectory.resolve("js/include2.js")));
         assertTrue(Files.exists(outputDirectory.resolve("js/include3.js")));
         assertFalse(Files.exists(outputDirectory.resolve("js/exclude.js")));
+    }
+
+    @Test
+    void copyResourcesRejectsNameOutsideTheOutputDirectory(@TempDir Path directory) throws Exception {
+        Path skinJar = directory.resolve("skin.jar");
+        Files.copy(minimalSkinJar.toPath(), skinJar);
+        try (FileSystem zipfs = FileSystems.newFileSystem(URI.create("jar:" + skinJar.toUri()), new HashMap<>())) {
+            Files.write(zipfs.getPath("xx_other.css"), new byte[] {' '});
+        }
+        // The zip file system does not write such a name, so replace one of the same length.
+        String content = new String(Files.readAllBytes(skinJar), StandardCharsets.ISO_8859_1);
+        Files.write(skinJar, content.replace("xx_other.css", "../other.css").getBytes(StandardCharsets.ISO_8859_1));
+        SiteRenderingContext context =
+                getSiteRenderingContext(new SiteModel(), skinJar.toFile(), "src/test/resources/site", false);
+        File outputDirectory =
+                Files.createDirectory(directory.resolve("output")).toFile();
+
+        IOException exception =
+                assertThrows(IOException.class, () -> siteRenderer.copyResources(context, outputDirectory));
+
+        assertTrue(exception.getMessage().contains("../other.css"), exception.getMessage());
+        assertFalse(Files.exists(directory.resolve("other.css")));
     }
 
     private SiteRenderingContext getSiteRenderingContext(
