@@ -955,6 +955,8 @@ public class DefaultSiteRenderer implements Renderer {
     /** {@inheritDoc} */
     @Override
     public void copyResources(SiteRenderingContext siteRenderingContext, File outputDirectory) throws IOException {
+        // compared as URIs: a Path rejects names that the platform encoding cannot represent
+        String outputPath = new File(outputDirectory, ".").toURI().normalize().getPath();
         ZipFile file = getZipFile(siteRenderingContext.getSkinFile());
 
         Context velocityContext = createDocumentVelocityContext(null, siteRenderingContext);
@@ -965,6 +967,10 @@ public class DefaultSiteRenderer implements Renderer {
 
                 if (!entry.getName().startsWith("META-INF/")) {
                     File destFile = new File(outputDirectory, entry.getName());
+                    if (!destFile.toURI().normalize().getPath().startsWith(outputPath)) {
+                        throw new IOException("The skin " + siteRenderingContext.getSkinFile()
+                                + " contains a resource outside of the output directory: " + entry.getName());
+                    }
                     if (!entry.isDirectory()) {
                         if (destFile.exists()) {
                             // don't override existing content: avoids extra rewrite with same content or extra site
