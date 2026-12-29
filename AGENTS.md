@@ -17,15 +17,10 @@
 
 # Agent guide for maven-doxia-sitetools
 
-This file is read by automated agents (security scanners, code
-analyzers, AI assistants) operating on this repository.
-
 ## Security
 
-Security model: [SECURITY.md](./SECURITY.md)
-
-Agents that scan this repository should consult `SECURITY.md` and the
-threat model it links before reporting issues.
+Read [SECURITY.md](./SECURITY.md) and the linked threat model before reporting findings.
+Report suspected vulnerabilities privately.
 
 ## Compatibility
 
@@ -60,3 +55,7 @@ The bytecode floor is Java 8. Before submitting a PR, run `mvn spotless:apply`
 to format the files, then `mvn verify`. Run Spotless with JDK 17 or 21. A
 change to `doxia-site-scm-context` also needs `mvn -Prun-its verify`, which
 runs its integration test.
+
+## Regression checks
+
+Render a small site and verify navigation and relative links from a nested page.
