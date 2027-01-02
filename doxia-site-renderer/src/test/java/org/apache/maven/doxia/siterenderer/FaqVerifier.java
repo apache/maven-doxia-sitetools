@@ -60,11 +60,11 @@ public class FaqVerifier extends AbstractVerifier {
 
         elementIterator.next(); // section
 
-        HtmlAnchor a = (HtmlAnchor) elementIterator.next();
-        assertEquals("top", a.getAttribute("id"));
-
         HtmlHeading1 h1 = (HtmlHeading1) elementIterator.next();
         assertEquals("Often Asked Questions", h1.asNormalizedText().trim());
+
+        HtmlAnchor a = (HtmlAnchor) elementIterator.next();
+        assertEquals("top", a.getAttribute("id"));
 
         elementIterator.next(); // p
         element = elementIterator.next();
@@ -109,11 +109,11 @@ public class FaqVerifier extends AbstractVerifier {
 
         elementIterator.next(); // section
 
-        a = (HtmlAnchor) elementIterator.next();
-        assertEquals("contributing", a.getAttribute("id"));
-
         h1 = (HtmlHeading1) elementIterator.next();
         assertEquals("Contributing", h1.asNormalizedText().trim());
+
+        a = (HtmlAnchor) elementIterator.next();
+        assertEquals("contributing", a.getAttribute("id"));
 
         elementIterator.next(); // dl
 
@@ -160,11 +160,11 @@ public class FaqVerifier extends AbstractVerifier {
 
         elementIterator.next(); // section
 
-        a = (HtmlAnchor) elementIterator.next();
-        assertEquals("using", a.getAttribute("id"));
-
         h1 = (HtmlHeading1) elementIterator.next();
         assertEquals("Using Maven", h1.asNormalizedText().trim());
+
+        a = (HtmlAnchor) elementIterator.next();
+        assertEquals("using", a.getAttribute("id"));
 
         elementIterator.next(); // dl
 
